@@ -1,47 +1,52 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Piano from '../components/Piano.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import { getPosts } from '../lib/posts';
+import Section from '../components/Section.astro';
+import Orbit from '../components/Orbit.astro';
+import Shelf from '../components/Shelf.astro';
+import Tickets from '../components/Tickets.astro';
+import Folders from '../components/Folders.astro';
+import { sortedBooks } from '../data/books';
+import { films } from '../data/films';
+import { projects } from '../data/projects';
 
-const projects = getPosts(import.meta.glob('./projects/*.md', { eager: true })).slice(0, 4);
-const github = 'https://github.com/amanda-yap';
+const latestYear = sortedBooks[0]?.year;
+const recentBooks = sortedBooks.filter(b => b.year === latestYear);
 ---
 
 <Layout>
-	<section class="grid md:grid-cols-[1.1fr_1fr] gap-14 md:gap-12 items-center mt-2 md:mt-8">
-		<div>
-			<p class="hand text-3xl -rotate-2 origin-left mb-5">hello, i'm amanda!</p>
-			<div class="space-y-4 leading-relaxed max-w-xl">
-				<p>I'm a computer science and classical piano student.</p>
-				<p>I like to build thoughtful things. When I'm not coding, I'm usually playing the piano, reading, or watching a movie.</p>
+	<section class="flex flex-wrap border-b border-line">
+		<div class="flex-[3_1_440px] px-5 pt-12 pb-10 md:px-10 md:pt-20 md:pb-16 flex flex-col justify-end gap-5 md:gap-6">
+			<h1 class="m-0 font-serif font-normal text-[56px] md:text-[96px] leading-none tracking-[-0.02em]">Amanda Yap</h1>
+			<div class="flex flex-col gap-3 text-base md:text-lg leading-[1.65] max-w-[560px]">
+				<p class="m-0">Hello! I'm a computer science and classical piano graduate.</p>
+				<p class="m-0">I like to build things, read, listen to music, and watch movies :)</p>
 			</div>
 		</div>
-
-		<div class="flex flex-col items-center md:items-end">
-			<div class="w-full max-w-sm">
-				<div class="flex items-start justify-end gap-1 mb-3 pointer-events-none">
-					<svg class="w-8 h-6 mt-3 text-accent shrink-0" viewBox="0 0 44 36" stroke-width="2" aria-hidden="true">
-						<path class="doodle" d="M40 6 C28 4 14 10 9 30" />
-						<path class="doodle" d="M3 24 L9 31 L15 25" />
-					</svg>
-					<p class="hand rotate-1">play a tune ♪</p>
-				</div>
-				<Piano />
-			</div>
+		<div class="hidden md:flex flex-[2_1_340px] px-8 py-10 border-l border-line items-center justify-center">
+			<Orbit size={340} />
 		</div>
 	</section>
 
-	<section id="projects" class="mt-24 scroll-mt-10">
-		<div class="flex items-baseline justify-between mb-6">
-			<h2 class="text-2xl text-accent">projects</h2>
-			<a href="/projects" class="text-sm text-muted hover:text-accent transition-colors duration-200">all projects →</a>
+	<Section title="Projects">
+		<div class="px-5 md:px-10">
+			<Folders projects={projects} />
 		</div>
-		<div class="grid sm:grid-cols-2 gap-5">
-			{projects.map(project => <ProjectCard project={project} />)}
+	</Section>
+
+	<Section title="Books">
+		<div class="px-5 md:px-10">
+			<Shelf books={recentBooks} />
 		</div>
-	</section>
+	</Section>
 
 
-	<p class="hand text-center mt-20 -mb-8 -rotate-2">thanks for stopping by!</p>
+	<Section title="Films">
+		<div class="px-5 md:px-10">
+			<Tickets films={films} />
+		</div>
+	</Section>
+
+	<div class="md:hidden px-5 py-10 border-b border-line flex justify-center">
+		<Orbit size={180} />
+	</div>
 </Layout>

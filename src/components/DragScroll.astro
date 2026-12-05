@@ -1,0 +1,59 @@
+<script>
+    // Lets mouse users drag sideways-scrolling rows (touch and trackpads already scroll natively).
+    // Add `data-drag-scroll` to any element with overflow-x: auto.
+    document.querySelectorAll<HTMLElement>('[data-drag-scroll]').forEach(el => {
+        let startX = 0;
+        let startScroll = 0;
+        let dragging = false;
+        let moved = false;
+
+        el.addEventListener('pointerdown', e => {
+            if (e.pointerType !== 'mouse' || e.button !== 0) return;
+            dragging = true;
+            moved = false;
+            startX = e.clientX;
+            startScroll = el.scrollLeft;
+        });
+        el.addEventListener('pointermove', e => {
+            if (!dragging) return;
+            const dx = e.clientX - startX;
+            if (!moved && Math.abs(dx) > 5) {
+                moved = true;
+                el.setPointerCapture(e.pointerId);
+                el.classList.add('is-dragging');
+            }
+            if (moved) el.scrollLeft = startScroll - dx;
+        });
+        const stop = () => {
+            dragging = false;
+            el.classList.remove('is-dragging');
+        };
+        el.addEventListener('pointerup', stop);
+        el.addEventListener('pointercancel', stop);
+        // A drag shouldn't also count as a click on whatever is under the pointer.
+        el.addEventListener('click', e => {
+            if (moved) {
+                e.preventDefault();
+                e.stopPropagation();
+                moved = false;
+            }
+        }, true);
+    });
+</script>
+
+<style is:global>
+    [data-drag-scroll] {
+        cursor: grab;
+        scrollbar-width: none;
+    }
+    [data-drag-scroll]::-webkit-scrollbar {
+        display: none;
+    }
+    [data-drag-scroll].is-dragging {
+        cursor: grabbing;
+        user-select: none;
+    }
+    [data-drag-scroll].is-dragging * {
+        pointer-events: none;
+    }
+</style>

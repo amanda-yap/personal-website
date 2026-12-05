@@ -1,0 +1,11 @@
+---
+const { size = 340 } = Astro.props as { size?: number };
+---
+
+<svg viewBox="0 0 400 400" width={size} height={size} fill="none" stroke="currentColor" stroke-width="0.7" aria-hidden="true" class="max-w-full h-auto">
+    <circle cx="200" cy="200" r="190" stroke-dasharray="2 6" opacity="0.5" />
+    <g class="orb" style="animation-duration: 90s"><ellipse cx="200" cy="200" rx="160" ry="70" transform="rotate(25 200 200)" /><circle cx="311" cy="290" r="7" fill="currentColor" /></g>
+    <g class="orb" style="animation-duration: 140s; animation-direction: reverse"><ellipse cx="200" cy="200" rx="135" ry="85" transform="rotate(-40 200 200)" /><circle cx="84" cy="259" r="5" fill="currentColor" /></g>
+    <g class="orb" style="animation-duration: 60s"><ellipse cx="200" cy="200" rx="100" ry="44" transform="rotate(80 200 200)" /><circle cx="217" cy="298" r="4" fill="currentColor" /></g>
+    <circle cx="200" cy="200" r="1.5" fill="currentColor" />
+</svg>
