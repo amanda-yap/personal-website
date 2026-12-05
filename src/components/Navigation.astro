@@ -1,119 +1,48 @@
 ---
-const links = [
-  { name: "home", href: "/" },
-  { name: "projects", href: "/projects" },
-];
-
-const path = Astro.url.pathname.replace(/\/$/, "") || "/";
-const isActive = (href: string) => {
-    const link = links.find(l => l.href === href);
-    if (href === "/") return path === "/";
-    return path.startsWith(href) || (!!link?.also && path.startsWith(link.also));
-};
+import Icon from './Icon.astro';
+import { socials } from '../data/site';
 ---
 
-<nav class="relative mb-10">
-    <div class="mx-auto pb-5 flex items-center justify-between border-b border-line">
-        <a href="/" class="font-name text-[2.1rem] leading-none font-bold hover:text-accent transition-colors duration-200" id="logo">
-            amanda yap
+<header class="sticky top-0 z-30 bg-board border-b border-line">
+    <div class="flex items-center gap-2 md:gap-6 h-16 md:h-[72px] pl-5 pr-2 md:px-10">
+        <a href="/" aria-label="Amanda Yap, home" class="hover-dim flex items-center h-11 mr-auto">
+            <svg viewBox="8 14 48 36" width="40" height="30" fill="currentColor" aria-hidden="true">
+                <path  transform="translate(12.61 42.66) scale(0.01482 -0.01482)" d="M1421 0H830V71Q908 76 959.5 91.0Q1011 106 1011 128Q1011 137 1009.0 150.0Q1007 163 1003 173L885 491H388Q360 421 342.5 369.0Q325 317 311 273Q298 230 293.0 203.0Q288 176 288 159Q288 119 351.0 97.0Q414 75 493 71V0H-41V71Q-15 73 24.0 82.5Q63 92 88 108Q128 135 150.0 164.5Q172 194 193 246Q300 513 429.0 846.0Q558 1179 659 1439H739L1212 215Q1227 176 1246.0 152.0Q1265 128 1299 105Q1322 91 1359.0 81.5Q1396 72 1421 71ZM849 580 634 1130 423 580Z M2658 1348Q2641 1347 2604.0 1334.5Q2567 1322 2551 1310Q2512 1286 2498.0 1273.0Q2484 1260 2444 1205Q2366 1095 2300.0 982.0Q2234 869 2135 695Q2098 631 2086.0 592.0Q2074 553 2074 479V208Q2074 172 2088.5 145.5Q2103 119 2138 103Q2159 95 2213.0 83.5Q2267 72 2300 71V0H1636V71Q1664 73 1720.0 78.5Q1776 84 1798 93Q1834 108 1847.5 134.0Q1861 160 1861 198V543Q1861 559 1841.5 601.5Q1822 644 1795 696Q1735 812 1662.0 947.0Q1589 1082 1535 1178Q1502 1235 1476.5 1264.0Q1451 1293 1418 1315Q1394 1330 1360.5 1338.0Q1327 1346 1300 1348V1419H1905V1348Q1803 1346 1761.0 1334.0Q1719 1322 1719 1300Q1719 1294 1725.0 1279.0Q1731 1264 1742 1241Q1755 1215 1773.0 1181.5Q1791 1148 1807 1117Q1854 1028 1903.0 939.5Q1952 851 2031 709Q2188 962 2270.5 1103.5Q2353 1245 2353 1273Q2353 1296 2336.0 1310.0Q2319 1324 2291 1332Q2262 1340 2228.0 1342.5Q2194 1345 2165 1348V1419H2658Z"/>
+            </svg>
         </a>
 
-        <div class="flex items-center">
-            <ul class="hidden md:flex gap-8">
-                {links.map(link => (
-                    <li>
-                        <a
-                            href={link.href}
-                            class:list={[
-                                "py-1 transition-colors duration-200 hover:text-accent",
-                                isActive(link.href) ? "text-accent" : "text-ink",
-                            ]}
-                            aria-current={isActive(link.href) ? "page" : undefined}
-                        >
-                            {link.name}
-                        </a>
-                    </li>
-                ))}
-            </ul>
-
-            <button
-                id="nav-open"
-                class="md:hidden grid place-items-center w-9 h-9 -mr-2 text-xl cursor-pointer hover:text-accent transition-colors duration-200"
-                aria-label="Open menu"
-                aria-expanded="false"
-            >
-                ☰
+        <div class="flex items-center md:gap-1">
+            {socials.map(s => (
+                <a href={s.href} aria-label={s.label} target="_blank" rel="noopener noreferrer" class="hover-dim flex w-11 h-11 items-center justify-center">
+                    <Icon name={s.icon} size={18} />
+                </a>
+            ))}
+            <button type="button" data-theme-toggle aria-label="Switch theme" class="hover-dim w-11 h-11 flex items-center justify-center cursor-pointer">
+                <span class="theme-icon-dark"><Icon name="sun" size={18} /></span>
+                <span class="theme-icon-light"><Icon name="moon" size={18} /></span>
             </button>
         </div>
     </div>
+</header>
 
-    <div
-        id="nav-overlay"
-        class="fixed inset-0 bg-black/50 opacity-0 pointer-events-none transition-opacity md:hidden z-40"
-    ></div>
-
-    <aside
-        id="mobile-nav"
-        class="fixed top-0 right-0 h-full w-64 bg-bg-2 border-l border-line
-            translate-x-full transition-transform duration-300
-            z-50 md:hidden"
-    >
-        <div class="flex justify-between items-center p-6 mt-4">
-            <span></span>
-            <button
-                id="nav-close"
-                class="text-xl cursor-pointer mr-2"
-                aria-label="Close menu"
-            >
-                ✕
-            </button>
-        </div>
-
-        <ul class="flex flex-col gap-7 p-2 ml-8">
-        {links.map(link => (
-            <li>
-                <a
-                    href={link.href}
-                    class:list={[
-                        "block hover:text-accent transition-colors duration-200",
-                        isActive(link.href) && "text-accent",
-                    ]}
-                >
-                    {link.name}
-                </a>
-            </li>
-        ))}
-        </ul>
-    </aside>
-</nav>
+<style>
+    :global([data-theme='dark']) .theme-icon-light,
+    :global([data-theme='light']) .theme-icon-dark {
+        display: none;
+    }
+</style>
 
 <script>
-    const openBtn = document.getElementById("nav-open");
-    const closeBtn = document.getElementById("nav-close");
-    const mobileNav = document.getElementById("mobile-nav");
-    const overlay = document.getElementById("nav-overlay");
-
-    function openMenu() {
-        if (mobileNav && overlay) {
-            mobileNav.classList.remove("translate-x-full");
-            overlay.classList.remove("opacity-0", "pointer-events-none");
-            openBtn?.setAttribute("aria-expanded", "true");
-        }
-    }
-
-    function closeMenu() {
-        if (mobileNav && overlay) {
-            mobileNav.classList.add("translate-x-full");
-            overlay.classList.add("opacity-0", "pointer-events-none");
-            openBtn?.setAttribute("aria-expanded", "false");
-        }
-    }
-
-    openBtn?.addEventListener("click", openMenu);
-    closeBtn?.addEventListener("click", closeMenu);
-    overlay?.addEventListener("click", closeMenu);
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeMenu();
+    const root = document.documentElement;
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach(btn => {
+        const sync = () => btn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+        sync();
+        btn.addEventListener('click', () => {
+            const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            root.dataset.theme = next;
+            localStorage.setItem('theme', next);
+            sync();
+        });
     });
 
 </script>

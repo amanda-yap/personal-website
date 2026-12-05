@@ -1,0 +1,86 @@
+---
+// Upright books on a shelf. Tap a spine (or use the arrows) to see the details.
+import Picker from './Picker.astro';
+import type { Book } from '../data/books';
+import { spineStyle } from '../data/books';
+
+const { books, offset = 0 } = Astro.props as { books: Book[]; offset?: number };
+const items = books.map(b => ({ kicker: `Read in ${b.year}`, title: b.title, subtitle: b.author, note: b.note }));
+---
+
+<Picker items={items} noun="book">
+    <div class="flex items-end gap-1.5 h-[248px] border-b-[3px] border-ink px-2 w-max">
+        {books.map((book, i) => {
+            const { h, tone, lean, gapBefore, gapAfter } = spineStyle(i + offset, book);
+            return (
+                <button
+                    type="button"
+                    data-pick={i}
+                    aria-pressed={String(i === 0)}
+                    aria-label={`${book.title} by ${book.author}`}
+                    class:list={['spine', `tone-${tone}`]}
+                    style={`height:${h}px;--lean:${lean}deg;margin-left:${gapBefore}px;margin-right:${gapAfter}px;transform-origin:${lean > 0 ? 'bottom right' : 'bottom left'}`}
+                >
+                    <span class="title">{book.title}</span>
+                    <span class="author">{book.author}</span>
+                </button>
+            );
+        })}
+    </div>
+</Picker>
+
+<style>
+    /* In vertical writing, a column flex stacks the title and author side by side, each running the full height. */
+    .spine {
+        flex: none;
+        box-sizing: border-box;
+        min-width: 44px;
+        padding: 14px 10px;
+        border: 1px solid var(--ink);
+        writing-mode: vertical-rl;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        overflow: hidden;
+        font: inherit;
+        cursor: pointer;
+        /* Leaning books pivot on the bottom corner they rest on (set per book) */
+        transform: rotate(var(--lean, 0deg));
+        transition: transform 180ms ease;
+    }
+    .tone-0 {
+        background: var(--ink);
+        color: var(--board);
+    }
+    .tone-1 {
+        background: var(--board);
+        color: var(--ink);
+    }
+    .title {
+        flex: none;
+        max-inline-size: 100%;
+        font-family: var(--font-serif);
+        font-size: 15px;
+        line-height: 19px;
+        text-align: center;
+    }
+    .author {
+        flex: none;
+        max-inline-size: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 10px;
+        line-height: 12px;
+        letter-spacing: 0.04em;
+        opacity: 0.8;
+    }
+    .spine:hover {
+        transform: rotate(var(--lean, 0deg)) translateY(-8px);
+    }
+    .spine[aria-pressed='true'] {
+        transform: rotate(var(--lean, 0deg)) translateY(-16px);
+    }
+</style>

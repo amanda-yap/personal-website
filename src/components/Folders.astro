@@ -1,0 +1,169 @@
+---
+// Projects as folders: each tab is a project, and the open folder shows its summary, stack and links. Works as an accessible tab list (arrow keys move between tabs).
+import Icon from './Icon.astro';
+import type { Project } from '../data/projects';
+
+const { projects } = Astro.props as { projects: Project[] };
+---
+
+{projects.length > 0 && (
+    <div class="folders" data-folders>
+        <div role="tablist" aria-label="Projects" class="tabs flex items-end">
+            {projects.map((p, i) => (
+                <button
+                    type="button"
+                    role="tab"
+                    id={`folder-tab-${i}`}
+                    aria-controls={`folder-panel-${i}`}
+                    aria-selected={String(i === 0)}
+                    tabindex={i === 0 ? 0 : -1}
+                    class="tab"
+                >
+                    {p.tab ?? p.name}
+                </button>
+            ))}
+        </div>
+
+        <div class="folder">
+            {projects.map((p, i) => (
+                <section
+                    role="tabpanel"
+                    id={`folder-panel-${i}`}
+                    aria-labelledby={`folder-tab-${i}`}
+                    hidden={i !== 0}
+                    class="panel"
+                >
+                    <h3 class="m-0 font-serif font-normal text-[32px] md:text-[44px] leading-[1.05] tracking-[-0.01em]">{p.name}</h3>
+                    {p.summary && <p class="m-0 mt-4 font-mono text-sm md:text-[15px] leading-relaxed max-w-[620px]">{p.summary}</p>}
+                    {p.stack && p.stack.length > 0 && (
+                        <ul class="m-0 mt-5 p-0 list-none flex flex-wrap gap-1.5" aria-label="Built with">
+                            {p.stack.map(item => <li class="tag">{item}</li>)}
+                        </ul>
+                    )}
+                    {(p.live || p.repo) && (
+                        <div class="mt-auto pt-6 flex gap-5 text-[13px]">
+                            {p.live && (
+                                <a href={p.live} target="_blank" rel="noopener noreferrer" class="hover-dim flex items-center gap-1.5 h-11">Visit site<Icon name="external" size={13} /></a>
+                            )}
+                            {p.repo && (
+                                <a href={p.repo} target="_blank" rel="noopener noreferrer" class="hover-dim flex items-center gap-1.5 h-11"><Icon name="github" size={15} />Code</a>
+                            )}
+                        </div>
+                    )}
+                </section>
+            ))}
+        </div>
+    </div>
+)}
+
+<style>
+    /* The folder's top edge is drawn by the tab row, so the open tab can cover it and join its folder. */
+    .tabs {
+        gap: 4px;
+        padding-top: 6px;
+        background: linear-gradient(var(--ink), var(--ink)) bottom / 100% 1px no-repeat;
+    }
+    /* Tabs are as wide as their labels (shrinking and wrapping if they run out of room), with labels lined up along the bottom. */
+    .tab {
+        flex: 0 1 auto;
+        min-width: 0;
+        height: 40px;
+        margin-bottom: 1px;
+        padding: 0 14px 12px;
+        display: flex;
+        align-items: flex-end;
+        border: 1px solid var(--line);
+        border-bottom: 0;
+        background: transparent;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        line-height: 1.25;
+        text-align: left;
+        cursor: pointer;
+        transition: color 160ms ease, transform 160ms ease;
+    }
+    .tab:hover {
+        color: var(--ink);
+    }
+    .tab[aria-selected='true'] {
+        height: 46px;
+        margin-bottom: 0;
+        padding-bottom: 13px;
+        border-color: var(--ink);
+        background: var(--board);
+        color: var(--ink);
+    }
+    @media (min-width: 768px) {
+        .tabs {
+            gap: 6px;
+        }
+        .tab {
+            flex: none;
+            padding: 0 18px 12px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        .tab[aria-selected='true'] {
+            padding-bottom: 13px;
+        }
+        .tab:not([aria-selected='true']):hover {
+            transform: translateY(-3px);
+        }
+    }
+    .folder {
+        border: 1px solid var(--ink);
+        border-top: 0;
+        background: var(--board);
+    }
+    .panel {
+        min-height: 220px;
+        box-sizing: border-box;
+        padding: 28px 20px 16px;
+        display: flex;
+        flex-direction: column;
+    }
+    @media (min-width: 768px) {
+        .panel {
+            padding: 40px 40px 24px;
+        }
+    }
+    .tag {
+        padding: 3px 9px;
+        border: 1px solid var(--line);
+        font-size: 11px;
+        line-height: 1.5;
+        letter-spacing: 0.02em;
+    }
+    .panel[hidden] {
+        display: none;
+    }
+</style>
+
+<script>
+    document.querySelectorAll<HTMLElement>('[data-folders]').forEach(root => {
+        const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+        const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+
+        const open = (i: number, focus = false) => {
+            const n = (i + tabs.length) % tabs.length;
+            tabs.forEach((t, j) => {
+                t.setAttribute('aria-selected', String(j === n));
+                t.tabIndex = j === n ? 0 : -1;
+            });
+            panels.forEach((p, j) => { p.hidden = j !== n; });
+            if (focus) tabs[n].focus();
+        };
+
+        tabs.forEach((tab, i) => {
+            tab.addEventListener('click', () => open(i));
+            tab.addEventListener('keydown', e => {
+                const keys: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+                if (e.key in keys) {
+                    e.preventDefault();
+                    open(keys[e.key], true);
+                }
+            });
+        });
+    });
+</script>

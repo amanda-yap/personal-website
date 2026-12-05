@@ -1,0 +1,61 @@
+---
+// A sideways-scrolling row of things (books, records, tickets) with a details panel beside it.
+// Put buttons with `data-pick={index}` and `aria-pressed` in the slot; tapping one (or using the
+// arrows, shown on laptops only) shows that item's kicker, title, subtitle and note in the panel.
+import Icon from './Icon.astro';
+
+export type PickerItem = { kicker?: string; title: string; subtitle?: string; note?: string };
+
+const { items, noun = 'item', subtitleClass = 'text-[13px] text-muted' } = Astro.props as {
+    items: PickerItem[];
+    noun?: string;
+    subtitleClass?: string;
+};
+const first = items[0];
+---
+
+{first && (
+    <div class="picker flex flex-col md:flex-row md:flex-wrap gap-5 md:gap-12 md:items-end" data-items={JSON.stringify(items)}>
+        <div data-drag-scroll class="overflow-x-auto -mx-5 px-5 md:mx-0 md:px-0 md:flex-[2_1_440px] min-w-0 pt-5 pb-3">
+            <slot />
+        </div>
+
+        <div class="md:flex-[1_1_240px] flex flex-col gap-1.5 md:pb-1">
+            <div aria-live="polite" class="flex flex-col gap-1.5">
+                <span class="text-xs text-muted" data-field="kicker">{first.kicker}</span>
+                <span class="font-serif text-[24px] md:text-[26px] leading-tight" data-field="title">{first.title}</span>
+                <span class={subtitleClass} data-field="subtitle">{first.subtitle}</span>
+                <p class="m-0 mt-2 font-serif text-base leading-normal" data-field="note">{first.note}</p>
+            </div>
+            {items.length > 1 && (
+                <div class="mt-3 hidden md:flex gap-2">
+                    <button type="button" data-step="-1" aria-label={`Previous ${noun}`} class="hover-dim w-11 h-11 border border-line flex items-center justify-center cursor-pointer"><Icon name="back" size={16} /></button>
+                    <button type="button" data-step="1" aria-label={`Next ${noun}`} class="hover-dim w-11 h-11 border border-line flex items-center justify-center cursor-pointer"><Icon name="arrow" size={16} /></button>
+                </div>
+            )}
+        </div>
+    </div>
+)}
+
+<script>
+    document.querySelectorAll<HTMLElement>('.picker').forEach(picker => {
+        const items = JSON.parse(picker.dataset.items ?? '[]');
+        const buttons = [...picker.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+        let current = Math.max(0, buttons.findIndex(b => b.getAttribute('aria-pressed') === 'true'));
+
+        const select = (i: number) => {
+            current = (i + buttons.length) % buttons.length;
+            const item = items[current];
+            buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === current)));
+            for (const key of ['kicker', 'title', 'subtitle', 'note']) {
+                const el = picker.querySelector(`[data-field="${key}"]`);
+                if (el) el.textContent = item[key] ?? '';
+            }
+            buttons[current].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        };
+
+        buttons.forEach((b, i) => b.addEventListener('click', () => select(i)));
+        picker.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(b =>
+            b.addEventListener('click', () => select(current + Number(b.dataset.step))));
+    });
+</script>

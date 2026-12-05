@@ -1,126 +1,155 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-:root {
-    --bg: #15110f;
-    --bg-2: #1e1916;
-    --ink: #ddd3c1;
-    --muted: #ab9f8b;
-    --accent: #f0b46a;
-    --accent-2: #d99a82;
+/* Light is the tan board; dark is the ink board. The theme is set on <html data-theme>. */
+:root,
+:root[data-theme="light"] {
+    --page: #2b2620;
+    --board: #cbb889;
+    --ink: #1a1714;
+    --muted: #4f4330;
+    --line: #1a1714;
+    --soft: rgba(26, 23, 20, 0.25);
+    --card: #1a1714;
+    --card-ink: #e8dcbc;
+    --card-muted: #b8aa86;
+    --card-edge: #1a1714;
+    --shadow: rgba(26, 23, 20, 0.25);
+    --grain: 0.22;
+    --spine-0: #1a1714;
+    --spine-0-ink: #e8dcbc;
+    --spine-1: #cbb889;
+    --spine-1-ink: #1a1714;
+    --spine-2: #3d352b;
+    --spine-2-ink: #e8dcbc;
+    color-scheme: light;
 }
 
-
-:root {
-    --surface: color-mix(in srgb, var(--ink) 4%, transparent);
-    --surface-hover: color-mix(in srgb, var(--ink) 7%, transparent);
-    --line: color-mix(in srgb, var(--ink) 13%, transparent);
-    --grain-opacity: 0.07;
-
-    --piano-body: var(--bg-2);
-    --piano-rim: color-mix(in srgb, var(--ink) 22%, transparent);
-    --piano-gap: var(--bg);
-    --piano-white: #eee5d3;
-    --piano-black: color-mix(in srgb, var(--bg) 60%, black);
-
+:root[data-theme="dark"] {
+    --page: #0e0c0a;
+    --board: #1a1714;
+    --ink: #e4d6b0;
+    --muted: #b3a47f;
+    --line: #6e6249;
+    --soft: rgba(228, 214, 176, 0.2);
+    --card: #24201b;
+    --card-ink: #e4d6b0;
+    --card-muted: #b3a47f;
+    --card-edge: #6e6249;
+    --shadow: rgba(0, 0, 0, 0.5);
+    --grain: 0.18;
+    --spine-0: #cbb889;
+    --spine-0-ink: #1a1714;
+    --spine-1: #1a1714;
+    --spine-1-ink: #e4d6b0;
+    --spine-2: #8f8162;
+    --spine-2-ink: #1a1714;
     color-scheme: dark;
 }
 
 @theme inline {
-    --color-bg: var(--bg);
-    --color-bg-2: var(--bg-2);
-    --color-surface: var(--surface);
-    --color-surface-hover: var(--surface-hover);
+    --color-page: var(--page);
+    --color-board: var(--board);
     --color-ink: var(--ink);
     --color-muted: var(--muted);
     --color-line: var(--line);
-    --color-accent: var(--accent);
-    --color-accent-2: var(--accent-2);
+    --color-soft: var(--soft);
+    --color-card: var(--card);
+    --color-card-ink: var(--card-ink);
+    --color-card-muted: var(--card-muted);
+    --color-card-edge: var(--card-edge);
 
-    --font-body: "Lexend", system-ui, sans-serif;
-    --font-hand: "Nanum Pen Script", cursive;
-    --font-name: "Gaegu", cursive;
+    --font-serif: "Newsreader", Georgia, serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
-
 
 * {
     -webkit-tap-highlight-color: transparent;
 }
 
 html {
-    background-color: var(--bg);
-    font-size: 106.25%;
+    background-color: var(--board);
 }
 
 body {
+    margin: 0;
     color: var(--ink);
-    font-family: var(--font-body);
-    line-height: 1.65;
-    min-height: 100vh;
+    font-family: var(--font-mono);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
 }
 
 ::selection {
-    background: var(--accent);
-    color: var(--bg);
+    background: var(--ink);
+    color: var(--board);
 }
 
 a:focus-visible,
 button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-    border-radius: 2px;
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
 }
 
-.atmosphere {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-.atmosphere::after {
+/* Paper grain over the board */
+.grain::after {
     content: "";
     position: absolute;
     inset: 0;
-    opacity: var(--grain-opacity);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: var(--grain);
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-
-.hand {
-    font-family: var(--font-hand);
-    font-size: 1.45rem;
-    line-height: 1;
-    color: var(--accent);
+.label {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
 }
 
-.panel {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 4px;
+.hover-dim {
+    transition: opacity 150ms ease;
+}
+.hover-dim:hover {
+    opacity: 0.7;
+}
+
+.no-scrollbar {
+    scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+/* Three-body orbit and record spin */
+.orb {
+    transform-box: view-box;
+    transform-origin: 200px 200px;
+    animation: spin linear infinite;
+}
+.spinning {
+    animation: spin 2.4s linear infinite;
+}
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .astro-code {
-    background-color: var(--bg-2) !important;
-}
-
-
-.doodle {
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-@keyframes twinkle {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.35; }
+    background-color: #1a1714 !important;
+    border: 1px solid var(--line);
+    padding: 20px 22px;
+    border-radius: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .doodle-anim { animation: none !important; }
+    .orb,
+    .spinning {
+        animation: none !important;
+    }
+    * {
+        transition: none !important;
+    }
 }
